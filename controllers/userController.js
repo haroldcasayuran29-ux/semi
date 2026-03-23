@@ -1,0 +1,54 @@
+//SQL
+const connection = require('../config/db');
+
+//Get all users
+exports.getAllUsers=(req,res)=>{
+    connection.query('SELECT * FROM userdata', (err,rows,fields)=>{
+        if(err) throw err;
+            res.json(rows);
+    });
+};
+
+//Search a user by ID
+exports.getUsersById=(req,res)=>{
+    const id=req.params.id;
+    connection.query('SELECT * FROM userdata WHERE id=? OR email=?',[id,id],(err,rows,fields)=>{
+        if(err) throw err;
+        if(rows.length>0)
+            res.json(rows);
+        else
+            res.status(404).json({message: 'User not found'});
+    });
+};
+
+//Create a new user
+//CRUD - Create
+exports.createUser=(req,res)=>{
+    const {fname,lname,email,gender,ip_address}=req.body;
+    connection.query('INSERT INTO userdata (full_name, jersey_number, position, team_name, height_average, ip_address) VALUES (?,?,?,?,?,?)',[fname,lname,email,gender,ip_address],(err,results)=>{
+        if(err) throw err;
+            res.json({message: 'Player added succesfully', userId:results.insertId});
+    });
+};
+
+exports.updateUser=(req,res)=>{
+    const {id,fname,lname,email,gender,address}=req.body;
+    connection.query('UPDATE userdata SET full_name=?, jersey_number=?, position=?, team_name=?, height_average=?, ip_address=? WHERE id=?',[fname,lname,email,gender,address,id],(err,results)=>{
+        if(err) throw err;
+        if(results.affectedRows > 0)
+            res.json({message:`Player updated succesfully`});
+        else
+            res.status(404).json({message:'Player not found'});
+    }); 
+}
+
+exports.deleteUser=(req,res)=>{
+    const id=req.body.id;
+    connection.query('DELETE FROM userdata WHERE id=?',[id],(err,results)=>{
+        if(err) throw err;
+        if(results.affectedRows > 0)
+            res.json({message:`User deleted succesfully`});
+        else
+            res.status(404).json({message:'User not found'});
+    }); 
+}
